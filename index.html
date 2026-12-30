@@ -1,0 +1,274 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile Cards</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: white;
+            color: black;
+        }
+
+        h1 {
+            font-size: 36px;
+        }
+
+        .container {
+            max-width: 700px;
+        }
+
+        .form-group {
+            margin: 15px 0;
+        }
+
+        label {
+            display: inline-block;
+            margin-bottom: 5px;
+        }
+
+        input, textarea {
+            padding: 8px;
+            font-size: 15px;
+        }
+
+        input[type="text"] {
+            width: 220px;
+        }
+
+        textarea {
+            width: 280px;
+            height: 60px;
+            resize: vertical;
+        }
+
+        fieldset {
+            margin: 15px 0;
+            padding: 15px;
+        }
+
+        fieldset .form-group {
+            margin: 12px 0;
+        }
+
+        button {
+            padding: 7px 12px;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .preview {
+            margin-top: 30px;
+        }
+
+        .profile-card {
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 15px;
+            max-width: 400px;
+            background-color: #f9f9f9;
+        }
+
+        .profile-card h2 {
+            margin-top: 0;
+        }
+
+        .skills span {
+            display: inline-block;
+            background: #e0e0e0;
+            padding: 6px 10px;
+            margin: 4px;
+            border-radius: 5px;
+        }
+
+        .links a {
+            margin-right: 12px;
+            color: blue;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Profile Cards</h1>
+
+        <p>
+            Fill in the form and watch your card build itself.
+            When you are happy, the server turns it into a page you can share.
+        </p>
+
+        <form id="profileForm">
+
+            <div class="form-group">
+                <label for="name">Name</label><br>
+                <input type="text" id="name" required>
+            </div>
+
+            <div class="form-group">
+                <label for="bio">Short bio <span id="count">0</span> / 280</label><br>
+                <textarea id="bio" maxlength="280"
+                    placeholder="What you study or do, and what you enjoy building"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="skills">Skills separate with commas, up to 8</label><br>
+                <input type="text" id="skills"
+                    placeholder="Python, SQL, Figma">
+            </div>
+
+            <fieldset>
+                <legend>Links optional, full addresses</legend>
+
+                <div class="form-group">
+                    <label for="github">GitHub</label><br>
+                    <input type="url" id="github"
+                        placeholder="https://github.com/your-name">
+                </div>
+
+                <div class="form-group">
+                    <label for="linkedin">LinkedIn</label><br>
+                    <input type="url" id="linkedin"
+                        placeholder="https://www.linkedin.com/in/">
+                </div>
+
+                <div class="form-group">
+                    <label for="website">Website</label><br>
+                    <input type="url" id="website"
+                        placeholder="https://your-site.example">
+                </div>
+            </fieldset>
+
+            <button type="submit">Make my card</button>
+
+        </form>
+
+        <div class="preview">
+
+            <p>Preview</p>
+
+            <div class="profile-card">
+
+                <h2 id="previewName">Your name</h2>
+
+                <p id="previewBio">A line or two about you.</p>
+
+                <div class="skills" id="previewSkills"></div>
+
+                <div class="links" id="previewLinks"></div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        const nameInput = document.getElementById("name");
+        const bioInput = document.getElementById("bio");
+        const skillsInput = document.getElementById("skills");
+
+        const githubInput = document.getElementById("github");
+        const linkedinInput = document.getElementById("linkedin");
+        const websiteInput = document.getElementById("website");
+
+        const previewName = document.getElementById("previewName");
+        const previewBio = document.getElementById("previewBio");
+        const previewSkills = document.getElementById("previewSkills");
+        const previewLinks = document.getElementById("previewLinks");
+
+        const count = document.getElementById("count");
+
+        function updatePreview() {
+
+            previewName.textContent =
+                nameInput.value || "Your name";
+
+            previewBio.textContent =
+                bioInput.value || "A line or two about you.";
+
+            count.textContent = bioInput.value.length;
+
+            // Display skills
+            previewSkills.innerHTML = "";
+
+            const skills = skillsInput.value
+                .split(",")
+                .map(skill => skill.trim())
+                .filter(skill => skill !== "")
+                .slice(0, 8);
+
+            skills.forEach(skill => {
+                const span = document.createElement("span");
+                span.textContent = skill;
+                previewSkills.appendChild(span);
+            });
+
+            // Display links
+            previewLinks.innerHTML = "";
+
+            const links = [
+                ["GitHub", githubInput.value],
+                ["LinkedIn", linkedinInput.value],
+                ["Website", websiteInput.value]
+            ];
+
+            links.forEach(([label, url]) => {
+
+                if (url) {
+
+                    try {
+                        const parsed = new URL(url);
+
+                        if (!["http:", "https:"].includes(parsed.protocol)) {
+                            return;
+                        }
+
+                        const a = document.createElement("a");
+                        a.href = parsed.href;
+                        a.textContent = label;
+                        a.target = "_blank";
+                        a.rel = "noopener noreferrer";
+
+                        previewLinks.appendChild(a);
+
+                    } catch {
+                        // Ignore invalid URLs
+                    }
+                }
+
+            });
+        }
+
+        // Update preview whenever the user types
+        document.querySelectorAll("input, textarea").forEach(input => {
+            input.addEventListener("input", updatePreview);
+        });
+
+        // Make profile card
+        document.getElementById("profileForm")
+            .addEventListener("submit", function(event) {
+
+                event.preventDefault();
+
+                if (!nameInput.value.trim()) {
+                    alert("Please enter your name.");
+                    return;
+                }
+
+                updatePreview();
+
+                alert("Your profile card is ready!");
+            });
+
+    </script>
+
+</body>
+</html>
